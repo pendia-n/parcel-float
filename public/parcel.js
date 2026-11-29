@@ -16,6 +16,7 @@ const request=async(path,body)=>{
 function label(){
  const magnitude=Math.round(Math.abs(local.wind)*100);
  $('wind').textContent=magnitude<7?'Wind: Calm':`Wind: ${local.wind<0?'←':'→'} ${magnitude}%`;
+ $('wind-strength').value=magnitude;
  $('route').textContent=`Route ${local.round} · ${local.cleared} delivered`;
  $('lives').textContent=local.lives+' '+(local.lives===1?'life':'lives');
  $('progress').textContent=local.carrying?'Carry the parcel to the far mailbox.':'Pick up the parcel at the post office.';
@@ -46,6 +47,10 @@ function draw(time){
  }
  if(depotX-cam>-80)station(depotX-cam,365,false);
  if(mailX-cam<1010)station(mailX-cam,mailY,true);
+ if(local.carrying && mailX-cam>980){
+  ctx.fillStyle='#273b50';ctx.font='bold 15px system-ui';ctx.textAlign='right';
+  ctx.fillText('MAILBOX →',938,37);ctx.textAlign='left';
+ }
  for(let i=0;i<17;i++){
   const x=((i*137+time*local.wind*.35)%1040+1040)%1040-40,y=85+(i*47)%350;
   ctx.strokeStyle='#fff2d9aa';ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+local.wind*48,y-2);ctx.stroke();

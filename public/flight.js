@@ -1,6 +1,7 @@
 export const STEP_MS = 1000/30;
 export const CONTROL = { left:1, right:2, jump:4, glide:8, use:16 };
 const dt = STEP_MS / 1000;
+const graceFrames = 3;
 const clamp = (value, low, high) => Math.max(low,Math.min(high,value));
 const approach = (value,target,change) => value<target ? Math.min(value+change,target) : Math.max(value-change,target);
 
@@ -29,7 +30,7 @@ export function routeFor(seed,round) {
 }
 
 export function newFlight(seed) {
-  return {seed,round:1,cleared:0,step:0,x:70,y:365,vx:0,vy:0,ground:true,facing:1,mask:0,carrying:false,lives:3,wind:0,finished:false};
+  return {seed,round:1,cleared:0,step:0,x:70,y:365,vx:0,vy:0,ground:true,coyote:0,jumpBuffer:0,facing:1,mask:0,carrying:false,lives:3,wind:0,finished:false};
 }
 export function tick(player,mask,route=routeFor(player.seed,player.round)) {
   if(player.finished)return;
@@ -41,8 +42,11 @@ export function tick(player,mask,route=routeFor(player.seed,player.round)) {
   player.wind=(Math.sin(player.step/47 + player.round)+gust*.73) * Math.min(1,.32+player.round*.06) / 1.73;
   if(move)player.facing=move;
   player.vx=approach(player.vx,move*198,dt*(player.ground?1180:900));
-  if(pressed(CONTROL.jump)&&player.ground){
-    player.vy=-375;player.ground=false;
+  // Keep the demo's forgiving jump timing on the small stepping stones.
+  player.coyote=player.ground ? graceFrames : Math.max(0,(player.coyote || 0)-1);
+  player.jumpBuffer=pressed(CONTROL.jump) ? graceFrames : Math.max(0,(player.jumpBuffer || 0)-1);
+  if(player.jumpBuffer && player.coyote){
+    player.vy=-375;player.ground=false;player.coyote=0;player.jumpBuffer=0;
   }
   const gliding=held(CONTROL.glide) && player.vy>0 && !player.ground;
   if(!player.ground)player.vy=Math.min(gliding?105:520,player.vy+(gliding?175:745)*dt);
@@ -60,13 +64,13 @@ export function tick(player,mask,route=routeFor(player.seed,player.round)) {
     else if(player.carrying && Math.abs(player.x-route.mailX)<50 && Math.abs(player.y-route.mailY)<6){
       player.cleared++;
       player.round++;
-      Object.assign(player,{x:70,y:365,vx:0,vy:0,ground:true,carrying:false});
+      Object.assign(player,{x:70,y:365,vx:0,vy:0,ground:true,coyote:0,jumpBuffer:0,carrying:false});
     }
   }
   if(player.y>540){
     player.lives--;
     if(player.lives===0)player.finished=true;
-    else Object.assign(player,{x:70,y:365,vx:0,vy:0,ground:true,carrying:false});
+    else Object.assign(player,{x:70,y:365,vx:0,vy:0,ground:true,coyote:0,jumpBuffer:0,carrying:false});
   }
   player.mask=mask;
 }
