@@ -126,7 +126,8 @@ label();requestAnimationFrame(frame);
 request('profile').then(async profile=>{
  if(!profile.user)return;
  $('account').textContent=profile.user.username+' · '+(profile.balance??'—')+' tokens';
- $('signin').hidden=true;const saved=await request('run');
+ const saved=await request('run');
+ $('signin').hidden=true;
  if(saved.run&&!saved.run.state.finished)$('start').textContent='Resume run';
  $('start').hidden=false;
 }).catch(error=>$('notice').textContent=error.message);

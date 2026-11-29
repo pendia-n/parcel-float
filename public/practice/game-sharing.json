@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 2,
+  "publicationOrigin": "https://islandmail-cmetadqp.manus.game",
+  "title": "漂浮島郵局",
+  "description": "扮演雲上郵差，穿梭浮空小島、保護包裹並準時送達。",
+  "defaultCaptions": {
+    "x": "漂浮島郵局｜穿梭雲端，把每份心意準時送達。",
+    "facebook": "在《漂浮島郵局》中成為雲上郵差，穿越浮空小島完成限時配送。",
+    "reddit": "在《漂浮島郵局》中跑跳滑翔，守護包裹並送達雲端收件人。",
+    "discord": "《漂浮島郵局》：來一趟夢幻浮島快遞。"
+  },
+  "assets": {
+    "favicon": {
+      "digest": "sha256:b53013a84ef5199f14c062aaba4001d76513479f209c7b34b062ff3227b28f80",
+      "path": "share/b53013a84ef5199f14c062aaba4001d76513479f209c7b34b062ff3227b28f80.png",
+      "mime": "image/png",
+      "width": 128,
+      "height": 128,
+      "sizeBytes": 1402,
+      "sourcePath": "assets/share/favicon.png"
+    }
+  }
+}
