@@ -1,9 +1,59 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="stylesheet" href="/parcel.css"><title>Parcel Float</title></head><body>
-<header><a href="/"><img src="/brand.svg" width="40" height="40" alt="">Parcel Float</a><a href="https://balagan.live/#solo">Balagan ↗</a></header>
-<main>
-<section id="brief"><p class="eyebrow">Floating island post</p><h1>First-class air mail.</h1><p>Pick up a parcel at the post office, jump and glide between islands, and post it at the far end. Deliveries get longer as you advance.</p><p><strong>Scored side-view route · 5 tokens per run</strong> · Three lives · <strong>Earn 5 tokens every five deliveries</strong></p><p><a class="cta" href="/practice/">Fly the 3D practice route</a> Free · no sign-in</p><p id="account"></p><button id="start" hidden>Launch delivery · 5 tokens</button> <a class="cta" id="signin" href="/auth/start">Sign in to play</a> <a href="https://balagan.live/wallet">Wallet</a></section>
-<section class="dispatch"><div class="readouts"><span id="route">Route 1</span><span class="wind"><span id="wind">Wind: Calm</span><meter id="wind-strength" max="100" value="0" aria-label="Wind strength"></meter></span><span id="lives">3 lives</span></div><canvas id="flight" aria-label="Side-view delivery route with floating islands" width="960" height="470"></canvas><p id="progress">Collect the parcel at the post office.</p></section>
-<p id="notice" role="status"></p>
-<div class="controls" hidden id="controls"><button data-key="left" aria-label="Move left">←</button><button data-key="right" aria-label="Move right">→</button><button data-key="jump">Jump</button><button data-key="glide">Glide</button><button data-key="use" id="use">Pick up / post</button><button id="end">End run</button></div>
-<p class="keys">Use arrows or A/D to move, Space to jump, F to glide, and E to pick up or post. On phones, hold the controls below the scene.</p>
-</main><script type="module" src="/parcel.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#293e56">
+  <meta name="description" content="Carry mail across floating islands, ride a summit lift and glide into the next landing.">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="stylesheet" href="/parcel.css?v=7">
+  <title>Parcel Float · Balagan</title>
+</head>
+<body>
+  <header class="bar">
+    <a class="brand" href="/"><img src="/brand.svg" width="36" height="36" alt="">Parcel Float</a>
+    <a href="https://balagan.live/#solo">Balagan <span aria-hidden="true">↗</span></a>
+  </header>
+  <main>
+    <section class="viewport" id="viewport">
+      <div class="stage" id="stage" tabindex="0" aria-label="Cloud island delivery course. Move with WASD or the arrow keys, jump with Space, glide with F and interact with E.">
+        <div class="instruments" id="instruments" hidden>
+          <span><strong id="route">Route 1</strong><small id="deliveries">0 delivered</small></span>
+          <span class="wind"><strong id="wind-label">Calm</strong><small>Wind</small><meter id="wind" min="0" max="1.6" value="0" aria-label="Wind strength"></meter></span>
+          <span><strong id="lives">3</strong><small>Lives</small></span>
+        </div>
+        <div class="waypoint" id="objective-marker" hidden></div>
+        <div class="controls" id="controls" hidden>
+          <div class="stick" id="stick" aria-hidden="true"><span></span></div>
+          <div class="touch-actions">
+            <button type="button" data-key="use">Pick up</button>
+            <button type="button" data-key="glide">Glide</button>
+            <button type="button" data-key="jump">Jump</button>
+          </div>
+        </div>
+      </div>
+      <aside class="brief" id="brief">
+        <p class="overline">Island air mail</p>
+        <h1>Special<br> delivery.</h1>
+        <p id="description">Pick up a parcel, hop between islands, then send it from the summit mailbox.</p>
+        <div class="actions">
+          <button class="primary" type="button" id="practice" disabled>Practice free</button>
+          <button class="ranked" type="button" id="start" hidden disabled>Start scored run · 5 tokens</button>
+          <a class="ranked" href="/auth/start" id="signin" hidden>Sign in for scored runs</a>
+        </div>
+        <p class="rules">Scored runs cost 5 tokens and award 5 every five deliveries.</p>
+        <p id="profile" class="profile"></p>
+      </aside>
+    </section>
+    <div class="toolbar">
+      <p id="hint">Move with the arrow keys or WASD. <kbd>Space</kbd> jumps, <kbd>F</kbd> glides, <kbd>E</kbd> picks up or posts.</p>
+      <div id="run-actions" hidden>
+        <button type="button" id="pause">Pause</button>
+        <button type="button" id="end">End run</button>
+      </div>
+    </div>
+    <p id="notice" role="status">Loading the courier and islands…</p>
+  </main>
+  <script type="module" src="/flight-game.js?v=7"></script>
+</body>
+</html>

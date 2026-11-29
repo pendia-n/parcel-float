@@ -1,7 +1,7 @@
 # Parcel Float
 
-Pick up a parcel, jump across floating islands, glide on descents, and deliver the parcel to the mailbox. Left and right follow the screen, while the wind is visible and mild. Routes lengthen as the run progresses.
+Practice and scored runs use one fixed-camera 2.5D sky-island course. Pick up a parcel, jump and glide between landmarks, take the summit lift on later routes, and post the parcel in the mailbox. The original Islandmail animated courier is served locally. All game screens are in English.
 
-A run costs 5 Balagan tokens and carries three lives. Every five completed routes adds 5 tokens to the same wallet. The Worker replays controls and settles awards once per milestone.
+A scored run costs 5 Balagan tokens for three lives. Every five completed deliveries earns 5 tokens. The Worker verifies the same fixed-step game and settles rewards once per milestone. Existing runs keep their delivery count and lives and resume at the depot on their current route.
 
-Deploy from this directory with global Wrangler.
+Run `npm run build` to rebuild the browser game after changes to `src/browser/` or `public/flight.js`. Run `node --test` to verify gameplay and scoring. Deploy from this directory with global Wrangler.

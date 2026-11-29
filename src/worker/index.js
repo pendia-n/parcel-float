@@ -1,5 +1,5 @@
 import { gameAuth, gameUser } from './auth.js';
-import { newFlight, routeFor, tick, STEP_MS } from '../../public/flight.js';
+import { CONTROL_MASK, RULES, newFlight, promoteFlight, routeFor, tick, STEP_MS } from '../../public/flight.js';
 
 const game = 'parcel-float';
 const uuid=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
@@ -26,12 +26,17 @@ export class Flights {
     const userId=request.headers.get('X-Flight-User');
     if(!uuid.test(userId||''))return json({error:'Sign in to Balagan.'},401);
     let run=await this.store.get('flight');
+    if(run && run.state.version !== RULES){
+      run.state = promoteFlight(run.state);
+      await this.store.put('flight',run);
+    }
     if(path==='/run'){
       if(run)await this.payout(run,userId);
       return json({run:run??null});
     }
     const input=await request.json().catch(()=>null);
     if(!input || !uuid.test(input.id||''))return json({error:'Invalid flight.'},400);
+    if(input.rules!==RULES)return json({error:'A new route is available. Reload Parcel Float.'},409);
     if(path==='/start'){
       if(run && !run.state.finished){await this.payout(run,userId);return json({run});}
       if(await this.store.get('launched:'+input.id))return json({error:'This flight already ended.'},409);
@@ -48,11 +53,11 @@ export class Flights {
     if(run.state.finished){await this.payout(run,userId);return json({run});}
     if(!Number.isSafeInteger(input.from)||input.from<0||input.from>run.state.step||
       !Array.isArray(input.frames)||input.frames.length>60||
-      input.frames.some(mask=>!Number.isInteger(mask)||mask<0||mask>31))return json({error:'Invalid flight controls.'},400);
+      input.frames.some(mask=>!Number.isInteger(mask)||mask<0||mask>CONTROL_MASK))return json({error:'Invalid flight controls.'},400);
     const frames=input.frames.slice(run.state.step-input.from);
     const now=Date.now(), due=run.clock+frames.length*STEP_MS;
     if(frames.length && due>now+200)return json({wait:Math.ceil(due-now)},429);
-    if(frames.length)run.clock=Math.max(now-800,due);
+    if(frames.length)run.clock=Math.max(now-2200,due);
     let stage=run.state.round,route=routeFor(run.state.seed,stage);
     for(const move of frames){
       tick(run.state,move,route);
@@ -68,6 +73,7 @@ export class Flights {
 export default {
   async fetch(request,env){
     const url=new URL(request.url);
+    if(/^\/practice(?:\/index\.html|\/)?$/.test(url.pathname))return Response.redirect(url.origin+'/#practice',302);
     if(url.pathname==='/api/health')return json({ok:true,game});
     if(url.pathname.startsWith('/auth/'))return await gameAuth(request,env,game)??json({error:'Unknown sign-in page'},404);
     const method={ '/api/profile':'GET','/api/run':'GET','/api/start':'POST','/api/step':'POST','/api/end':'POST' }[url.pathname];
