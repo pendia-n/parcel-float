@@ -325,10 +325,13 @@ export async function createScene(stage) {
     if(playing){
       aimPoint.copy(cursor.position).project(camera);
       const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
-      const screenX=clamp((aimPoint.x*.5+.5)*100,10,90),screenY=clamp((.5-aimPoint.y*.5)*100,17,77);
+      const edge = Math.min(33, 66 * 100 / Math.max(1,stage.clientWidth));
+      const screenX=clamp((aimPoint.x*.5+.5)*100,edge,100-edge);
+      const screenY=clamp((.5-aimPoint.y*.5)*100,17,77);
       badge.style.left=screenX+'%';badge.style.top=screenY+'%';
       const caption=actionFor(player,route)==='deliver'?'Post parcel':!player.carrying?'Pick up parcel':direction===route.mail?'Mailbox':'Next island';
-      badge.textContent=(aimPoint.x>1.05?'→ ':aimPoint.x< -1.05?'← ':'')+caption;
+      const text=(aimPoint.x>1.05?'→ ':aimPoint.x< -1.05?'← ':'')+caption;
+      if(badge.textContent!==text)badge.textContent=text;
     }
     renderer.render(scene,camera);
   }
