@@ -8,7 +8,7 @@
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="stylesheet" href="/parcel.css?v=7">
   <title>Parcel Float · Balagan</title>
-</head>
+<script src="https://balagan.live/locale.js" defer></script></head>
 <body>
   <header class="bar">
     <a class="brand" href="/"><img src="/brand.svg" width="36" height="36" alt="">Parcel Float</a>
@@ -26,9 +26,9 @@
         <div class="controls" id="controls" hidden>
           <div class="stick" id="stick" aria-hidden="true"><span></span></div>
           <div class="touch-actions">
-            <button type="button" data-key="use">Pick up</button>
-            <button type="button" data-key="glide">Glide</button>
-            <button type="button" data-key="jump">Jump</button>
+            <button type="button" data-key="use" data-l10n="Pick up">Pick up</button>
+            <button type="button" data-key="glide" data-l10n="Glide">Glide</button>
+            <button type="button" data-key="jump" data-l10n="Jump">Jump</button>
           </div>
         </div>
       </div>
@@ -37,9 +37,9 @@
         <h1>Special<br> delivery.</h1>
         <p id="description">Pick up a parcel, hop between islands, then send it from the summit mailbox.</p>
         <div class="actions">
-          <button class="primary" type="button" id="practice" disabled>Practice free</button>
-          <button class="ranked" type="button" id="start" hidden disabled>Start scored run · 5 tokens</button>
-          <a class="ranked" href="/auth/start" id="signin" hidden>Sign in for scored runs</a>
+          <button class="primary" type="button" id="practice" disabled data-l10n="Practice free">Practice free</button>
+          <button class="ranked" type="button" id="start" hidden disabled data-l10n="Start scored run · 5 tokens">Start scored run · 5 tokens</button>
+          <a class="ranked" href="/auth/start" id="signin" hidden data-l10n="Sign in for scored runs">Sign in for scored runs</a>
         </div>
         <p class="rules">Scored runs cost 5 tokens and award 5 every five deliveries.</p>
         <p id="profile" class="profile"></p>
@@ -48,8 +48,8 @@
     <div class="toolbar">
       <p id="hint">Move with the arrow keys or WASD. <kbd>Space</kbd> jumps, <kbd>F</kbd> glides, <kbd>E</kbd> picks up or posts.</p>
       <div id="run-actions" hidden>
-        <button type="button" id="pause">Pause</button>
-        <button type="button" id="end">End run</button>
+        <button type="button" id="pause" data-l10n="Pause">Pause</button>
+        <button type="button" id="end" data-l10n="End run">End run</button>
       </div>
     </div>
     <p id="notice" role="status">Loading the courier and islands…</p>
