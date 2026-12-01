@@ -69,3 +69,10 @@ kbd {font:inherit;color:var(--paper);font-weight:750}
 .touch-actions button[data-ready=true]{border-color:#f9dc93;box-shadow:inset 0 0 0 2px #ffdc8a80}
 .stick::after{content:'MOVE';font-size:.54rem;letter-spacing:.09em;color:#fff1d2;position:absolute;bottom:6px}
 .stick{position:relative}
+
+@media(max-height:700px) {
+  .viewport:not(.is-playing) .brief{position:relative;inset:auto;width:auto;border:none;border-radius:0;padding:1rem 1.25rem}
+  .viewport:not(.is-playing) .brief h1{font-size:clamp(2rem,6vw,3.8rem)}
+  .viewport:not(.is-playing) .brief h1 br{display:none}
+  .viewport:not(.is-playing) .stage{height:clamp(180px,41dvh,350px)}
+}

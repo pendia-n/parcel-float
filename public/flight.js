@@ -1,5 +1,5 @@
 export const STEP_MS = 1000 / 30;
-export const RULES = 2;
+export const RULES = 3;
 export const CONTROL = Object.freeze({ left: 1, right: 2, forward: 4, back: 8, jump: 16, glide: 32, use: 64 });
 export const CONTROL_MASK = 127;
 
@@ -42,11 +42,11 @@ export function routeFor(seed, round) {
     const prev = islands.at(-1);
     const summit = i === count && round > 1;
     const heading = summit ? 0 : Math.sin(i * 1.07 + (seed % 7)) * .96;
-    const stride = 10.5 + tier * .27 + rng() * 1.35;
+    const stride = 9.65 + tier * .30 + rng() * .95;
     const island = {
       x: prev.x + (summit ? 9.1 : Math.cos(heading) * stride),
       z: summit ? prev.z - .5 : prev.z + Math.sin(heading) * stride,
-      y: prev.y + (summit ? 2.7 : .48 + rng() * .34),
+      y: prev.y + (summit ? 2.7 : .25 + rng() * .32 + Math.min(.25,tier*.035)),
       r: summit ? 3.4 : 4.35 + rng() * .6,
       kind: i === count ? 'summit' : 'waypoint'
     };
@@ -173,7 +173,7 @@ export function tick(player, mask, route = routeFor(player.seed, player.round)) 
   player.coyote = player.grounded ? 4 : Math.max(0, player.coyote - 1);
   player.jumpBuffer = pressed(CONTROL.jump) ? 5 : Math.max(0, player.jumpBuffer - 1);
   if (player.jumpBuffer && player.coyote) {
-    player.vy = 8.7;
+    player.vy = 9.4;
     player.coyote = player.jumpBuffer = 0;
     player.grounded = false;
   }
@@ -193,19 +193,26 @@ export function tick(player, mask, route = routeFor(player.seed, player.round)) 
   }
   if (!player.grounded) {
     const oldY = player.y;
-    const gravity = player.gliding ? 3.8 : player.vy > 0 && !has(CONTROL.jump) ? 24 : 16;
+    const gravity = player.gliding ? 3.8 : player.vy > 0 && !has(CONTROL.jump) ? 19 : 16;
     player.vy = Math.max(player.gliding ? -2.6 : -16, player.vy - gravity * delta);
     player.y += player.vy * delta;
     if (player.vy <= 0) {
       let landing = -1;
       for (let i = 0; i < surfaces.length; i++) {
         const p = surfaces[i];
-        if (oldY >= p.y - .06 && player.y <= p.y && onPlatform(player.x, player.z, p) &&
+        if (oldY >= p.y - .06 && player.y <= p.y && onPlatform(player.x, player.z, p, .28) &&
           (landing < 0 || p.y > surfaces[landing].y)) landing = i;
       }
       if (landing >= 0) {
         player.grounded = true;
         player.support = landing;
+        const surface=surfaces[landing];
+        const dx=player.x-surface.x,dz=player.z-surface.z;
+        const edge=Math.hypot(dx,dz),safeRadius=surface.r-.13;
+        if(edge>safeRadius){
+          player.x=surface.x+dx*safeRadius/edge;
+          player.z=surface.z+dz*safeRadius/edge;
+        }
         player.vx *= .25;
         player.vz *= .25;
         player.y = surfaces[landing].y;
