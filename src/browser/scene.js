@@ -214,17 +214,31 @@ export async function createScene(stage) {
   const shadow = new Mesh(new CircleGeometry(.55,24),new MeshBasicMaterial({color:'#153b49',transparent:true,opacity:.29,depthWrite:false}));
   shadow.rotation.x=-Math.PI/2;scene.add(shadow);
 
-  const model = await new GLTFLoader().loadAsync('/assets/courier.glb');
-  model.scene.updateMatrixWorld(true);
-  const bounds = new Box3().setFromObject(model.scene);
-  const height = bounds.max.y - bounds.min.y;
-  if (!Number.isFinite(height) || height < .1) throw new Error('Invalid courier model.');
-  model.scene.scale.multiplyScalar(1.73/height);
-  model.scene.position.y -= bounds.min.y * (1.73/height);
-  model.scene.rotation.y = Math.PI;
-  rig.add(model.scene);
-  const mixer = new AnimationMixer(model.scene);
-  const actions = Object.fromEntries(model.animations.map(clip=>[clip.name.toLowerCase(),mixer.clipAction(clip)]));
+  const courier = new Group();
+  rig.add(courier);
+  box(courier,.52,.57,.34,'#457c6c',0,.86,0);
+  drum(courier,.22,.24,.35,12,'#e6b289',0,1.34,0);
+  drum(courier,.28,.32,.11,12,'#244e4a',0,1.57,0);
+  for(const side of [-1,1]){
+    box(courier,.17,.48,.21,'#354658',side*.14,.25,0);
+    box(courier,.14,.42,.18,'#457c6c',side*.34,.84,0);
+  }
+  let mixer = new AnimationMixer(courier);
+  const actions = {};
+  void new GLTFLoader().loadAsync('/assets/courier.glb').then(model=>{
+    model.scene.updateMatrixWorld(true);
+    const bounds = new Box3().setFromObject(model.scene);
+    const height = bounds.max.y-bounds.min.y;
+    if(!Number.isFinite(height)||height<.1)return;
+    const scale=1.73/height;
+    model.scene.scale.multiplyScalar(scale);
+    model.scene.position.y-=bounds.min.y*scale;
+    model.scene.rotation.y=Math.PI;
+    rig.add(model.scene);
+    courier.visible=false;
+    mixer=new AnimationMixer(model.scene);
+    for(const clip of model.animations)actions[clip.name.toLowerCase()]=mixer.clipAction(clip);
+  }).catch(()=>{});
   let activeAction, activeRoute, liftMesh, droneMeshes=[], lastRound=-1, lastX=0;
   const windFlags = new Group();scene.add(windFlags);
   drum(windFlags,.024,.042,2.8,7,'#f4e0b5',0,1.4,0);
