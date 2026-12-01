@@ -6,6 +6,7 @@ const stage = byId('stage');
 const viewport = byId('viewport');
 const start = byId('start');
 const practice = byId('practice');
+const retryScene = byId('retry-scene');
 const end = byId('end');
 const pause = byId('pause');
 const notice = byId('notice');
@@ -225,7 +226,21 @@ async function loadProfile(){
   }
 }
 
-createScene(stage).then(renderer=>{
-  scene=renderer;practice.disabled=false;start.disabled=false;say('');requestAnimationFrame(frame);
-}).catch(()=>say('The 2.5D scene could not open. Enable hardware acceleration and reload.'));
+async function loadScene() {
+  retryScene.hidden = true;
+  say('Loading the courier and islands…');
+  try {
+    scene = await createScene(stage);
+    practice.disabled = start.disabled = false;
+    say('');
+    requestAnimationFrame(frame);
+  } catch {
+    stage.querySelector('canvas')?.remove();
+    retryScene.hidden = false;
+    say('The scene could not open. Retry, or enable hardware acceleration in your browser.');
+  }
+}
+
+retryScene.addEventListener('click', loadScene);
+void loadScene();
 void loadProfile();

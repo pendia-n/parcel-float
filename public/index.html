@@ -37,6 +37,7 @@
         <h1>Special<br> delivery.</h1>
         <p id="description">Pick up a parcel, hop between islands, then send it from the summit mailbox.</p>
         <div class="actions">
+          <button class="primary" type="button" id="retry-scene" hidden>Retry scene</button>
           <button class="primary" type="button" id="practice" disabled data-l10n="Practice free">Practice free</button>
           <button class="ranked" type="button" id="start" hidden disabled data-l10n="Start scored run · 5 tokens">Start scored run · 5 tokens</button>
           <a class="ranked" href="/auth/start" id="signin" hidden data-l10n="Sign in for scored runs">Sign in for scored runs</a>
@@ -54,6 +55,6 @@
     </div>
     <p id="notice" role="status">Loading the courier and islands…</p>
   </main>
-  <script type="module" src="/flight-game.js?v=8"></script>
+  <script type="module" src="/flight-game.js?v=9"></script>
 </body>
 </html>
