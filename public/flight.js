@@ -1,5 +1,5 @@
 export const STEP_MS = 1000 / 30;
-export const RULES = 3;
+export const RULES = 4;
 export const CONTROL = Object.freeze({ left: 1, right: 2, forward: 4, back: 8, jump: 16, glide: 32, use: 64 });
 export const CONTROL_MASK = 127;
 
@@ -44,9 +44,9 @@ export function routeFor(seed, round) {
     const heading = summit ? 0 : Math.sin(i * 1.07 + (seed % 7)) * .96;
     const stride = 9.65 + tier * .30 + rng() * .95;
     const island = {
-      x: prev.x + (summit ? 9.1 : Math.cos(heading) * stride),
+      x: prev.x + (summit ? 8.6 : Math.cos(heading) * stride),
       z: summit ? prev.z - .5 : prev.z + Math.sin(heading) * stride,
-      y: prev.y + (summit ? 2.7 : .25 + rng() * .32 + Math.min(.25,tier*.035)),
+      y: prev.y + (summit ? 1.25 : .25 + rng() * .32 + Math.min(.25,tier*.035)),
       r: summit ? 3.4 : 4.35 + rng() * .6,
       kind: i === count ? 'summit' : 'waypoint'
     };
