@@ -41,9 +41,11 @@ export function routeFor(seed, round) {
   for (let i = 1; i <= count; i++) {
     const prev = islands.at(-1);
     const summit = i === count && round > 1;
+    const heading = summit ? 0 : Math.sin(i * 1.07 + (seed % 7)) * .96;
+    const stride = 10.5 + tier * .27 + rng() * 1.35;
     const island = {
-      x: prev.x + (summit ? 9.1 : 10.5 + tier * .27 + rng() * 1.35),
-      z: summit ? prev.z - .5 : (i % 2 ? 1 : -1) * (.85 + rng() * (1.1 + tier * .15)),
+      x: prev.x + (summit ? 9.1 : Math.cos(heading) * stride),
+      z: summit ? prev.z - .5 : prev.z + Math.sin(heading) * stride,
       y: prev.y + (summit ? 2.7 : .48 + rng() * .34),
       r: summit ? 3.4 : 4.35 + rng() * .6,
       kind: i === count ? 'summit' : 'waypoint'
@@ -204,6 +206,8 @@ export function tick(player, mask, route = routeFor(player.seed, player.round)) 
       if (landing >= 0) {
         player.grounded = true;
         player.support = landing;
+        player.vx *= .25;
+        player.vz *= .25;
         player.y = surfaces[landing].y;
         player.vy = 0;
       }
