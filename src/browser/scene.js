@@ -223,6 +223,7 @@ export async function createScene(stage) {
     box(courier,.17,.48,.21,'#354658',side*.14,.25,0);
     box(courier,.14,.42,.18,'#457c6c',side*.34,.84,0);
   }
+  let visibleCourier=courier;
   let mixer = new AnimationMixer(courier);
   const actions = {};
   void new GLTFLoader().loadAsync('/assets/courier.glb').then(model=>{
@@ -236,6 +237,7 @@ export async function createScene(stage) {
     model.scene.rotation.y=Math.PI;
     rig.add(model.scene);
     courier.visible=false;
+    visibleCourier=model.scene;
     mixer=new AnimationMixer(model.scene);
     for(const clip of model.animations)actions[clip.name.toLowerCase()]=mixer.clipAction(clip);
   }).catch(()=>{});
@@ -301,7 +303,7 @@ export async function createScene(stage) {
     rig.rotation.y += Math.atan2(Math.sin(player.facing-rig.rotation.y),Math.cos(player.facing-rig.rotation.y))*Math.min(1,dt*14);
     wing.visible = player.gliding;
     parcel.visible = rig.getObjectByName('strap').visible = player.carrying;
-    model.scene.visible = !player.impact || Math.floor(elapsed*12)%2===0;
+    visibleCourier.visible = !player.impact || Math.floor(elapsed*12)%2===0;
     const clip = actions[!player.grounded ? 'jump' : Math.hypot(player.vx,player.vz)>.55 ? 'run' : 'idle'];
     if (clip && clip!==activeAction){
       activeAction?.fadeOut(.12);
