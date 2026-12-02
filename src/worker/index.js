@@ -16,6 +16,8 @@ export class Flights {
     while(run.paid < Math.floor(run.state.cleared/5)){
       const paid=await wallet(this.env,'reward',{runId:run.id,userId,milestone:run.paid+1}).catch(()=>null);
       if(!paid?.ok)break;
+      const grant=await paid.json();
+      if(Number.isFinite(grant.balance))run.balance=grant.balance;
       run.paid++;
       await this.store.put('flight',run);
     }
@@ -38,7 +40,7 @@ export class Flights {
     if(!input || !uuid.test(input.id||''))return json({error:'Invalid flight.'},400);
     if(input.rules!==RULES)return json({error:'A new route is available. Reload Parcel Float.'},409);
     if(path==='/start'){
-      if(run && !run.state.finished){await this.payout(run,userId);return json({run});}
+      if(run && !run.state.finished){await this.payout(run,userId);return json({run,balance:run.balance});}
       if(await this.store.get('launched:'+input.id))return json({error:'This flight already ended.'},409);
       if(run)await this.payout(run,userId);
       if(run && run.paid<Math.floor(run.state.cleared/5))return json({error:'Your previous reward is still processing.'},503);
@@ -50,7 +52,7 @@ export class Flights {
     }
     if(!run||run.id!==input.id)return json({error:'Flight has ended.'},409);
     const end=path==='/end';
-    if(run.state.finished){await this.payout(run,userId);return json({run});}
+    if(run.state.finished){await this.payout(run,userId);return json({run,balance:run.balance});}
     if(!Number.isSafeInteger(input.from)||input.from<0||input.from>run.state.step||
       !Array.isArray(input.frames)||input.frames.length>60||
       input.frames.some(mask=>!Number.isInteger(mask)||mask<0||mask>CONTROL_MASK))return json({error:'Invalid flight controls.'},400);
@@ -66,7 +68,7 @@ export class Flights {
     if(end)run.state.finished=true;
     await this.store.put('flight',run);
     await this.payout(run,userId);
-    return json({run});
+    return json({run,balance:run.balance});
   }
 }
 

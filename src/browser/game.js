@@ -110,12 +110,13 @@ async function sync() {
     if(accepted>frames.length)queue=[];
     else queue.splice(0,accepted);
     server=result.run;
+    if(Number.isFinite(result.balance)){balance=result.balance;byId('profile').textContent=user.username+' · '+balance+' tokens';}
     local=structuredClone(server.state);
     for(const mask of queue)playFrame(mask);
     trackRoute();
     if(server.state.finished)finish(true);
     else if(accepted>frames.length)say('Run resumed from the latest saved position.');
-    else if(!endRequested)say(server.paid?server.paid*5+' tokens earned this run.':'');
+    else if(!endRequested)say(server.paid?server.paid*5+' tokens added to your wallet this run.':local.cleared>=5?'Reward pending. Saving and retrying automatically.':'');
   } catch(error) {
     retryAt=Date.now()+Math.max(500,Number(error.delay)||0);
     if(error.message.includes('Reload Parcel Float'))say(error.message);
@@ -147,7 +148,7 @@ function frame(now) {
 
 practice.addEventListener('click',()=>{
   local=newFlight(181415);server=null;queue=[];endRequested=false;trackRoute();
-  setMode('practice');say('');
+  setMode('practice');say('Free practice · deliveries in this mode do not award tokens.');
 });
 start.addEventListener('click',async()=>{
   if(busy||!scene||!user)return;

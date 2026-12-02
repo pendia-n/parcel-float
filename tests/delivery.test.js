@@ -13,7 +13,7 @@ function tryJump(p,target,route){
  for(let i=0;i<90;i++){
   const mask=directions(s,target)|(i<7?C.jump:C.glide);
   tick(s,mask,route);
-  if(s.lives!==p.lives || s.finished)return false;
+  if(s.lives<p.lives-.5 || s.finished)return false;
   if(s.grounded && within(s,target)<target.r+.12 && i>7)return true;
   if(i>15&&s.grounded&&s.support!==p.support)return false;
  }

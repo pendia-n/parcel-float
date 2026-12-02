@@ -33,7 +33,7 @@ function stonesBetween(a, b, output) {
 
 export function routeFor(seed, round) {
   const rng = random(seed ^ Math.imul(round, 0x7feb352d));
-  const tier = Math.min(round - 1, 11);
+  const tier = Math.min(round - 1, 16);
   const count = 3 + tier;
   const islands = [{ x: 0, z: 0, y: 0, r: 5, kind: 'depot' }];
   const stones = [];
@@ -47,12 +47,12 @@ export function routeFor(seed, round) {
       x: prev.x + (summit ? 8.6 : Math.cos(heading) * stride),
       z: summit ? prev.z - .5 : prev.z + Math.sin(heading) * stride,
       y: prev.y + (summit ? 1.25 : .25 + rng() * .32 + Math.min(.25,tier*.035)),
-      r: summit ? 3.4 : 4.35 + rng() * .6,
+      r: summit ? 3.4 : Math.max(3.05,4.35-Math.max(0,tier-4)*.085) + rng() * .6,
       kind: i === count ? 'summit' : 'waypoint'
     };
     islands.push(island);
     if (!summit) stonesBetween(prev, island, stones);
-    if (round >= 3 && i < count && i % 2 === 0) {
+    if (round >= 3 && i < count && (round>=7 || i % 2 === 0)) {
       drones.push({ x: island.x, z: island.z - (round < 6 ? 2.1 : .5), y: island.y + 1.55, phase: rng() * TAU, r: 1.72 + rng()*.8 });
     }
   }
@@ -233,6 +233,8 @@ export function tick(player, mask, route = routeFor(player.seed, player.round)) 
       const distance = Math.hypot(player.x - d.x, player.z - d.z);
       if (distance < 1.0 && Math.abs(player.y + .8 - d.y) < 1) {
         player.impact = 48;
+        player.lives=Math.max(0,player.lives-.5);
+        if(player.lives<=0)player.finished=true;
         player.vx = 4.5 * (player.x - d.x) / Math.max(.1, distance);
         player.vz = 4.5 * (player.z - d.z) / Math.max(.1, distance);
         player.vy = 3.5;

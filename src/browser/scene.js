@@ -187,8 +187,8 @@ export async function createScene(stage) {
   const camera = new OrthographicCamera();
   const target = new Vector3();
   const main = new Group(); scene.add(main);
-  scene.add(new HemisphereLight('#f0f7ff','#90709a',2.2));
-  const sun=new DirectionalLight('#fff1c6',2.4); sun.position.set(-15,22,11);scene.add(sun);
+  scene.add(new HemisphereLight('#fff2d6','#6d8398',1.45));
+  const sun=new DirectionalLight('#fff1c6',2.1); sun.position.set(-15,22,11);scene.add(sun);
 
   const distant = new Group(); scene.add(distant);
   const rng = random(2219);
