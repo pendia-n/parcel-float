@@ -100,9 +100,10 @@ test('one paid run can settle its fifth delivery once and survive a retry',async
   async put(key,value){for(const [k,v] of Object.entries(typeof key==='string'?{[key]:value}:key))storage.set(k,structuredClone(v));}
  }},{BALAGAN_WALLET:{async fetch(request){
   const {runId,milestone}=await request.json();
+  const reward=!request.url.endsWith('/entry');
   if(request.url.endsWith('/entry'))charges.push(runId);
   else rewards.push([runId,milestone]);
-  return Response.json({balance:20});
+  return Response.json({balance:20,amount:reward?1:0,newlyCredited:reward});
  }}});
  const id=crypto.randomUUID(),user=crypto.randomUUID();
  const send=(path,payload)=>actor.fetch(new Request('https://parcel.test'+path,{method:'POST',headers:{'X-Flight-User':user},body:JSON.stringify({id,rules:RULES,...payload})}));
@@ -121,6 +122,7 @@ test('one paid run can settle its fifth delivery once and survive a retry',async
  const result=await (await send('/step',check)).json();
  assert.equal(result.run.state.cleared,5);
  assert.equal(result.run.paid,1);
+ assert.equal(result.run.earned,1);
  assert.equal((await send('/step',check)).status,200);
  assert.deepEqual(charges,[id]);
  assert.deepEqual(rewards,[[id,1]]);

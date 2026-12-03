@@ -18,6 +18,8 @@ export class Flights {
       if(!paid?.ok)break;
       const grant=await paid.json();
       if(Number.isFinite(grant.balance))run.balance=grant.balance;
+      run.earned=(run.earned??run.paid*5)+(grant.newlyCredited?grant.amount??0:0);
+      if(grant.capped)run.capped=true;
       run.paid++;
       await this.store.put('flight',run);
     }
@@ -46,7 +48,7 @@ export class Flights {
       if(run && run.paid<Math.floor(run.state.cleared/5))return json({error:'Your previous reward is still processing.'},503);
       const result=await wallet(this.env,'entry',{userId,runId:input.id});
       if(!result.ok)return json({error:result.status===402?'You need 5 Balagan tokens.':'Wallet unavailable.'},result.status===402?402:503);
-      run={id:input.id,clock:Date.now(),paid:0,state:newFlight(crypto.getRandomValues(new Uint32Array(1))[0])};
+      run={id:input.id,clock:Date.now(),paid:0,earned:0,capped:false,state:newFlight(crypto.getRandomValues(new Uint32Array(1))[0])};
       await this.store.put({flight:run,['launched:'+input.id]:true});
       return json({run,balance:(await result.json()).balance});
     }

@@ -1,5 +1,5 @@
 export const STEP_MS = 1000 / 30;
-export const RULES = 4;
+export const RULES = 5;
 export const CONTROL = Object.freeze({ left: 1, right: 2, forward: 4, back: 8, jump: 16, glide: 32, use: 64 });
 export const CONTROL_MASK = 127;
 

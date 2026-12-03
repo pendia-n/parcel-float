@@ -88,13 +88,15 @@ function status() {
 }
 
 function finish(scored) {
-  const paid=scored?(server?.paid??0)*5:0;
+  const completedRun=server;
+  const paid=scored?(completedRun?.earned??(completedRun?.paid??0)*5):0;
+  const capped=scored&&Boolean(completedRun?.capped);
   const count=local.cleared;
   setMode('menu');
   endRequested=false;server=null;queue=[];
   start.textContent='Start scored run · 5 tokens';
   byId('description').textContent=count+' '+(count===1?'delivery':'deliveries')+' completed'+(scored?' · '+paid+' tokens earned.':'.');
-  say(scored?'Scored run ended.':'Practice ended. Try another route or start a scored run.');
+  say(scored?(capped?(window.balaganText?.('Daily token limit reached. Keep playing without more rewards today.')??'Daily token limit reached. Keep playing without more rewards today.'):'Scored run ended.'):'Practice ended. Try another route or start a scored run.');
 }
 
 async function sync() {
@@ -116,7 +118,7 @@ async function sync() {
     trackRoute();
     if(server.state.finished)finish(true);
     else if(accepted>frames.length)say('Run resumed from the latest saved position.');
-    else if(!endRequested)say(server.paid?server.paid*5+' tokens added to your wallet this run.':local.cleared>=5?'Reward pending. Saving and retrying automatically.':'');
+    else if(!endRequested)say(server.capped?(window.balaganText?.('Daily token limit reached. Keep playing without more rewards today.')??'Daily token limit reached. Keep playing without more rewards today.'):server.earned?((window.balaganText?.('Earned {count} tokens this run.',{count:server.earned})??('Earned '+server.earned+' tokens this run.'))):local.cleared>=5?'Reward pending. Saving and retrying automatically.':'');
   } catch(error) {
     retryAt=Date.now()+Math.max(500,Number(error.delay)||0);
     if(error.message.includes('Reload Parcel Float'))say(error.message);

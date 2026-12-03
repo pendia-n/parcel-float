@@ -5,8 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#293e56">
   <meta name="description" content="Carry mail across floating islands, ride a summit lift and glide into the next landing.">
-  <link rel="icon" href="/favicon.ico" sizes="any">
-  <link rel="stylesheet" href="/parcel.css?v=7">
+  <link rel="icon" type="image/svg+xml" href="/brand.svg">
+  <link rel="alternate icon" href="/favicon.ico" sizes="any">
+  <link rel="stylesheet" href="/parcel.css?v=8">
   <title>Parcel Float · Balagan</title>
 <script src="https://balagan.live/locale.js" defer></script></head>
 <body>
@@ -42,7 +43,7 @@
           <button class="ranked" type="button" id="start" hidden disabled data-l10n="Start scored run · 5 tokens">Start scored run · 5 tokens</button>
           <a class="ranked" href="/auth/start" id="signin" hidden data-l10n="Sign in for scored runs">Sign in for scored runs</a>
         </div>
-        <p class="rules">Scored runs cost 5 tokens and award 5 every five deliveries.</p>
+        <p class="rules">Scored runs cost 5 tokens. Earn 1 token per five consecutive deliveries, up to 10 per UTC+3 day.</p>
         <p id="profile" class="profile"></p>
       </aside>
     </section>
@@ -55,6 +56,6 @@
     </div>
     <p id="notice" role="status">Loading the courier and islands…</p>
   </main>
-  <script type="module" src="/flight-game.js?v=9"></script>
+  <script type="module" src="/flight-game.js?v=10"></script>
 </body>
 </html>

@@ -1,10 +1,11 @@
 import {
-  AnimationMixer, Box3, BoxGeometry, BufferGeometry, CanvasTexture, CircleGeometry,
-  Color, ConeGeometry, CylinderGeometry, DirectionalLight, DoubleSide, DodecahedronGeometry,
-  Float32BufferAttribute, Group, HemisphereLight, Mesh, MeshBasicMaterial,
-  MeshStandardMaterial, OrthographicCamera, Scene, SphereGeometry, Sprite, SpriteMaterial,
+  ACESFilmicToneMapping, AnimationMixer, Box3, BufferGeometry, CanvasTexture, CapsuleGeometry, CircleGeometry,
+  Color, ConeGeometry, CylinderGeometry, DataTexture, DirectionalLight, DoubleSide, DodecahedronGeometry,
+  Float32BufferAttribute, Fog, Group, HemisphereLight, Mesh, MeshBasicMaterial, MeshStandardMaterial, MeshToonMaterial,
+  NearestFilter, OrthographicCamera, PCFSoftShadowMap, RGBAFormat, Scene, SphereGeometry, Sprite, SpriteMaterial,
   Vector3, WebGLRenderer
 } from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { actionFor, droneAt, goalFor, liftAt, random } from '../../public/flight.js';
 
@@ -12,18 +13,21 @@ const colors = {
   stone: '#bd986e', rock: '#6a637c', rockLight: '#8c7892', grass: '#7db35f',
   grassDark: '#4e8255', cyan: '#dceced', burgundy: '#974d4e', amber: '#f9c470'
 };
+const toonRamp = new DataTexture(new Uint8Array([48,48,48,255, 112,112,112,255, 188,188,188,255, 255,255,255,255]),4,1,RGBAFormat);
+toonRamp.magFilter=NearestFilter;toonRamp.minFilter=NearestFilter;toonRamp.generateMipmaps=false;toonRamp.needsUpdate=true;
 const materialCache = new Map();
 function material(color) {
-  if (!materialCache.has(color)) materialCache.set(color, new MeshStandardMaterial({color,roughness: .9}));
+  if (!materialCache.has(color)) materialCache.set(color, new MeshToonMaterial({color,gradientMap:toonRamp}));
   return materialCache.get(color);
 }
 function mesh(group, geometry, color, x, y, z) {
   const object = new Mesh(geometry, material(color));
   object.position.set(x, y, z);
+  object.castShadow=true;object.receiveShadow=true;
   group.add(object);
   return object;
 }
-const box = (g,w,h,d,c,x,y,z) => mesh(g, new BoxGeometry(w,h,d), c, x,y,z);
+const box = (g,w,h,d,c,x,y,z) => mesh(g, new RoundedBoxGeometry(w,h,d,4,Math.min(w,h,d)*.12), c, x,y,z);
 const drum = (g,r1,r2,h,n,c,x,y,z) => mesh(g, new CylinderGeometry(r1,r2,h,n), c, x,y,z);
 const cone = (g,r,h,n,c,x,y,z) => mesh(g, new ConeGeometry(r,h,n), c, x,y,z);
 
@@ -61,9 +65,10 @@ function island(scene, p, rng, index) {
   const triangle = (a,b,c,color) => {vertices.push(...a,...b,...c);for(let i=0;i<3;i++)palette.push(color.r,color.g,color.b);};
   for (let j=1;j<levels.length;j++) {
     for(let i=0;i<profile.length;i++){
-      const k=(i+1)%profile.length, upper=levels[j-1], lower=levels[j], tint=rock[(i+j)%rock.length];
+      const k=(i+1)%profile.length, upper=levels[j-1], lower=levels[j];
+      const tint=rock[Math.floor(rng()*rock.length)].clone().multiplyScalar(.84+rng()*.28);
       triangle(upper[i],upper[k],lower[k],tint);
-      triangle(upper[i],lower[k],lower[i],tint.clone().multiplyScalar(.91));
+      triangle(upper[i],lower[k],lower[i],tint.clone().multiplyScalar(.89+rng()*.16));
     }
   }
   const strata=new BufferGeometry();
@@ -182,13 +187,19 @@ export async function createScene(stage) {
   const renderer = new WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'low-power'});
   renderer.setClearColor(0,0);
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+  renderer.shadowMap.enabled=true;renderer.shadowMap.type=PCFSoftShadowMap;
+  renderer.toneMapping=ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
   stage.prepend(canvas);
   const scene = new Scene();
+  scene.fog=new Fog('#bad7df',74,146);
   const camera = new OrthographicCamera();
   const target = new Vector3();
   const main = new Group(); scene.add(main);
   scene.add(new HemisphereLight('#fff2d6','#6d8398',1.45));
-  const sun=new DirectionalLight('#fff1c6',2.1); sun.position.set(-15,22,11);scene.add(sun);
+  const sun=new DirectionalLight('#fff1c6',2.1); sun.position.set(-15,22,11);sun.castShadow=true;
+  sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-38;sun.shadow.camera.right=38;
+  sun.shadow.camera.top=42;sun.shadow.camera.bottom=-42;sun.shadow.camera.far=120;scene.add(sun);
+  const rim=new DirectionalLight('#b9f4f1',.48);rim.position.set(17,9,-18);scene.add(rim);
 
   const distant = new Group(); scene.add(distant);
   const rng = random(2219);
@@ -217,11 +228,14 @@ export async function createScene(stage) {
   const courier = new Group();
   rig.add(courier);
   box(courier,.52,.57,.34,'#457c6c',0,.86,0);
-  drum(courier,.22,.24,.35,12,'#e6b289',0,1.34,0);
-  drum(courier,.28,.32,.11,12,'#244e4a',0,1.57,0);
+  mesh(courier,new SphereGeometry(.23,24,18),'#e6b289',0,1.34,0).scale.set(.92,1,.9);
+  mesh(courier,new SphereGeometry(.255,22,14),'#3d302e',0,1.54,-.015).scale.set(1,.43,1);
   for(const side of [-1,1]){
-    box(courier,.17,.48,.21,'#354658',side*.14,.25,0);
-    box(courier,.14,.42,.18,'#457c6c',side*.34,.84,0);
+    const leg=mesh(courier,new CapsuleGeometry(.075,.25,4,10),'#354658',side*.14,.29,0);
+    leg.rotation.z=side*.035;
+    const arm=mesh(courier,new CapsuleGeometry(.073,.29,4,10),'#568a77',side*.34,.86,0);
+    arm.rotation.z=side*-.12;
+    mesh(courier,new SphereGeometry(.09,14,10),'#e6b289',side*.37,.61,.02);
   }
   let visibleCourier=courier;
   let mixer = new AnimationMixer(courier);
@@ -255,7 +269,7 @@ export async function createScene(stage) {
   function size() {
     const {width,height}=stage.getBoundingClientRect();
     if (!width || !height) return;
-    const vertical=width<height ? 18.6 : 16;
+    const vertical=width<height ? 17.2 : 14.4;
     const horizontal=vertical*width/height;
     camera.left=-horizontal/2;camera.right=horizontal/2;
     camera.top=vertical/2;camera.bottom=-vertical/2;camera.near=.1;camera.far=160;
